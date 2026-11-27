@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { Client } from "pg";
 import request from "supertest";
 import { execFileSync } from "node:child_process";
@@ -37,6 +38,14 @@ test("isolated PostgreSQL acceptance, authorization, accounting and retry safety
     app = await createApp();
     await app.init();
     const http = app.getHttpServer();
+    await t.test("checked-in OpenAPI matches the running API", async () => {
+      const snapshot = await readFile(
+        resolve(__dirname, "../../docs/openapi.json"),
+        "utf8",
+      );
+      const response = await request(http).get("/openapi.json").expect(200);
+      assert.deepEqual(response.body, JSON.parse(snapshot));
+    });
     const login = async (identity: string, password: string) => {
       const r = await request(http)
         .post("/auth/login")

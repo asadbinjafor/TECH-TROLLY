@@ -1,6 +1,6 @@
 # Architecture and API
 
-One npm workspace and lockfile retain the reference's two application directories, with `tech-trolley-mobile` and the shared contracts/API client/i18n/design tokens/invoice packages added. Node 24.17.0/npm 12.0.2 were used locally. Locked versions include Next.js 16.4.3, React 19.3.0, NestJS 11.2.8, TypeORM 0.3.31, Expo 58.0.22 and React Native 0.88.1. Native dependencies came from the SDK 58 template and `expo install`; no forced root React override is used.
+One npm workspace and lockfile retain the reference's two application directories, with `tech-trolley-mobile` and the shared contracts/API client/i18n/design tokens/invoice packages added. Node 24.17.0/npm 12.0.2 were used locally. Locked versions include Next.js 16.4.6, React 19.3.0, NestJS 11.2.8, TypeORM 0.3.31, Expo 58.0.22 and React Native 0.88.1. Native dependencies came from the SDK 58 template and `expo install`; no forced root React override is used.
 
 Nest modules cover authentication, users, shop, parties, expenses/categories, accounts/posting, reports and documents. Financial command handlers live together in `accounts/posting.service.ts` because purchases, sales, settlements, loans, advances, salaries, opening, counts and reversals must share the same transaction boundary. SQL persistence is explicit through TypeORM EntityManager rather than auto-synchronized entity schemas. Feature directories follow the reference. Future larger domains can extract handlers without bypassing the posting service.
 
@@ -16,11 +16,13 @@ Ordinary posting derives UTC timestamptz and the Dhaka business date from one da
 
 Client drafts never post offline. Mutations use a persisted UUID idempotency key and frozen payload before submission. On timeout/server uncertainty clients retain it and offer status recovery/retry. Successful server results alone trigger final receipts. Drafts use web sessionStorage/native AsyncStorage; credentials use HttpOnly cookies/native SecureStore. Reads refresh every 30 seconds and on resume; sessions refresh every 15 minutes within their absolute lifetime.
 
-API surface (OpenAPI UI `/openapi`, JSON `/openapi.json`):
+The checked-in `docs/openapi.json` is the full response from the local API’s `GET /openapi.json`. After a contract change, refresh the file from a local test instance. The backend acceptance suite compares the entire saved document with the running API.
+
+Selected API endpoints (OpenAPI UI `/openapi`, JSON `/openapi.json`):
 
 | Endpoint | Purpose |
 | --- | --- |
-| POST /auth/login, /password, /refresh, /logout; GET /auth/me | Login-only lifecycle |
+| POST /auth/login, /auth/verify-password, /auth/password, /auth/refresh, /auth/logout; GET /auth/me; PATCH /auth/profile | Sign-in, session and profile management |
 | GET/POST /users; PATCH /users/:id | Owner account administration |
 | GET /shop/state; PATCH /shop | Shared authenticated state, Owner shop details |
 | POST /parties; PATCH/DELETE /parties/:id; PATCH /parties/:id/active | Stable supplier/customer/person contact; edit/archive/restore without losing history |
@@ -31,7 +33,7 @@ API surface (OpenAPI UI `/openapi`, JSON `/openapi.json`):
 | GET /reports/export | Same bounds/permissions; formula-safe CSV |
 | GET /documents/:id/receipt | Authorized customer receipt without cost/profit |
 | GET /documents/:id/pdf | Canonical protected two-page A4 sales PDF |
-| GET /purchases/:id/declaration, /pdf | Protected private purchase facts and one-page A4 declaration |
+| GET /purchases/:id/declaration, /purchases/:id/pdf | Protected private purchase facts and one-page A4 declaration |
 | GET /health | Database/migration availability |
 
 Request schemas for command paths are generated directly from the same Zod contracts imported by the typed API client. Acceptance tests inspect the generated purchase schema. Server validation remains authoritative.

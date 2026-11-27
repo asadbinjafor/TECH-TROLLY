@@ -21,7 +21,7 @@ Paths below are relative to the canonical checkout. `P` means `tech-trolley-back
 | Stable parties/walk-in and immutable snapshots | party IDs, snapshots, one walk-in | Party manager/receipt | Party manager/receipt | Equal names not merged; walk-in created on demand; receipt snapshots |
 | Atomic purchase/sale/receipt/settlement | P, deferred FKs, balanced journal | Durable result before receipt | Same client contract | Injected DB failure rollback; no partial document/journal |
 | Customer/supplier dues paid against originals | allocation table, P | Money forms | Money forms | Example F, overcollection race, due/profit invariance |
-| Expenses/categories add/rename/archive/restore | snapshots, unique active labels, audit | Settings manager, preserved form draft | More/categories, persisted draft | History rename/empty-list/bootstrap tests |
+| Expenses/categories add/rename/archive/restore | snapshots, unique active labels, audit | Profit & expenses → Manage categories; Record expense shortcut preserves the draft | More/categories, persisted draft | History rename/empty-list/bootstrap tests |
 | Transfers/funding/drawings/loans/advances/salary | Separate accounts and allocations | Money/staff forms | Same workflows | Funding not profit, loan repayment, advance application, salary uniqueness |
 | Daybook/calendar/carryforward/reconciliation | UTC instant, Dhaka date strings, report sums/count cutoff | Date picker/prev/next/today, panels | Native date picker/day cards | Date/month boundary and carryforward fixture tests; cash counts/review flags |
 | Correct net/gross profit and stock valuation | Actual unit COGS, recognized expense | Overview/report cards | Same cards | Exact B–F amounts, unsold inventory not expense |
